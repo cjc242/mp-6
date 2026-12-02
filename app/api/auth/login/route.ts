@@ -1,8 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getAuthUrl } from "@/lib/github";
 import { cookieOptions } from "@/lib/cookieOptions";
+import { appUrl } from "@/lib/env";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+    if (req.headers.get("host") !== appUrl("/").host) {
+        return NextResponse.redirect(appUrl("/api/auth/login"));
+    }
+
     const state = crypto.randomUUID();
 
     const res = NextResponse.redirect(getAuthUrl(state));
